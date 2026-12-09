@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureChat X</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+.container{max-width:430px;margin:45px auto;padding:25px}
+.logo{text-align:center;color:#39aaff;font-size:32px;font-weight:bold}
+.tag{text-align:center;color:#9cb4cf;margin:10px 0 30px}
+.card{background:#10243e;padding:22px;border-radius:18px}
+h2{text-align:center}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #294969;border-radius:9px;background:#071426;color:white;font-size:15px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#1689df;color:white;font-weight:bold;font-size:16px}
+button.secondary{background:#24415f}
+#status{color:#54d9b0;text-align:center;overflow-wrap:anywhere}
+.small{text-align:center;color:#9cb4cf;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">SecureChat X</div>
+  <p class="tag">Connect privately. Chat securely.</p>
+
+  <div class="card">
+    <h2>Create Account</h2>
+    <input id="fullname" placeholder="Full Name">
+    <input id="username" placeholder="Username">
+    <input id="email" type="email" placeholder="Email Address">
+    <input id="password" type="password" placeholder="Password">
+
+    <button onclick="signup()">Create Account</button>
+
+    <hr style="border-color:#294969;margin:25px 0">
+
+    <h2>Login</h2>
+    <input id="loginEmail" type="email" placeholder="Email Address">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button class="secondary" onclick="login()">Login</button>
+
+    <p id="status"></p>
+    <p class="small">Your private messaging journey starts here.</p>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function signup(){
+  const name = document.getElementById("fullname").value.trim();
+  const username = document.getElementById("username").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!name || !username || !email || !password){
+    statusMsg("Please fill all fields.");
+    return;
+  }
+
+  if(password.length < 8){
+    statusMsg("Password must be at least 8 characters.");
+    return;
+  }
+
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{
+      data:{
+        full_name:name,
+        username:username
+      }
+    }
+  });
+
+  if(error){
+    statusMsg(error.message);
+    return;
+  }
+
+  statusMsg("Account created! Check your email for confirmation.");
+}
+
+async function login(){
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    statusMsg(error.message);
+    return;
+  }
+
+  statusMsg("Welcome! Login successful.");
+}
+
+function statusMsg(message){
+  document.getElementById("status").textContent = message;
+}
+</script>
+</body>
+</html>
